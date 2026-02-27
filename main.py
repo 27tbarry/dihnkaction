@@ -1,6 +1,5 @@
 from gpiozero import OutputDevice
 from time import sleep
-
 # Define GPIO pins
 IN1 = OutputDevice(17)
 IN2 = OutputDevice(18)
@@ -44,13 +43,55 @@ def stepper_step(delay, steps, reverse=False):
             set_step(step[0], step[1], step[2], step[3])
             sleep(delay)
 
+motorMove=True
+def Action(action, generic_bool):
+    # command to run code based on
+    action = action.lower()
+
+    # just move 360 degrees
+    if action == "go":
+        print(f"moving arm (reverse? {generic_bool})...")
+        # if generic_bool is true, go backwards
+        stepper_step(0.001, 512, generic_bool)
+            
+    if action=="grab":
+        grabby(True)
+    if action=="ngrab":
+        grabby(False)
+    
+    if action == "help" or action == "h":
+        print("Type commands in the format <command_name> <argument>")
+        print("Example: 'go forward' or 'go ' moves arm forwards, 'go back' moves arm in reverse.")
+
+def grabby(grab):
+    print("ahah ok")
+    if grab:
+        print("yeah im grabbing it")
+        motorMove=True
+
+    else:
+        print("OK STOPPING NOW")
+        motorMove=False
+
 try:
     while True:
-        stepper_step(0.0001, 512)  # Rotate forward
-        sleep(1)
-        stepper_step(0.001, 512, True) # Rotate backward
-        sleep(1)
+        # ask for user input: <command> <arg>
+        value = input("COMMAND 😈 : ")
+        # check for a space between command and arg
+        if value.find(' ') == -1:
+            print("Need two arguments. Ex: go 1")
+            continue
+        # split into two vars
+        command, arg = value.split(' ')
+
+        # if arg is 'back' or '0', arg=True
+        # otherwise default to false
+        if arg.lower() == 'back' or arg == '0':
+            arg = True
+        else:
+            arg = False
+        #Command(value)
+        Action(command, arg)
+
 except KeyboardInterrupt:
     pass
-
-
